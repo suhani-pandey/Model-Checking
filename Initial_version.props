@@ -1,0 +1,14 @@
+P=? [ F "reached" ] 
+
+P=? [ F "delivered" ] 
+
+P=? [ !"reached" U "jammed" ]
+
+P=? [ F "lost" ]
+
+P=? [ "delivered" U "lost" ]
+
+P=? [ F (s=3 & b=2) ]
+
+P=? [ !b=3 U b=2 ] 
+

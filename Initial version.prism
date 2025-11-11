@@ -1,0 +1,41 @@
+dtmc
+
+// Conveyor Module
+module conveyor
+    s : [0..3] init 0; // 0=start, 1=moving, 2=jammed, 3=reached
+
+    [load]  s=0 -> 1.0 : (s'=1); // conveyour always moves after it starts 
+    [move]  s=1 -> 0.8 : (s'=1) + 0.02 : (s'=2) + 0.18 : (s'=3); // 80% chances that conveyour stays in moving state, 2% chance that it will be jammed, 18% chance that it reachess
+    [jam]   s=2 -> 1.0 : (s'=2); // conveyour that is jammed will remains jammed
+    [reach] s=3 -> 1.0 : (s'=3); // conveyour that reaches the destination remains in that states
+endmodule
+
+label "moving"  = s=1;
+label "jammed"  = s=2;
+label "reached" = s=3;
+
+// Bag Module
+module bag
+    b : [0..3] init 0; // 0=waiting, 1=on conveyor, 2=delivered, 3=lost
+
+	[load]  b=0 -> 1.0 : (b'=1);
+	[move]  b=1 & s=1 -> (b'=1);   // stays on conveyor while moving
+	[reach] b=1 & s=3 -> (b'=2);   // when conveyor reaches, bag delivered
+	[jam]   b=1 & s=2 -> (b'=3);   // when conveyor jams, bag lost
+
+endmodule
+
+label "onConveyor" = b=1;
+label "delivered"  = b=2;
+label "lost"       = b=3;
+
+// P=? [ F "reached" ] ; Probability that the conveyor eventually reaches its destination
+// P=? [ !reached U jammed ] ; Probability that the conveyor gets jammed before reaching the destination
+// P=? [ F "delivered" ] ; Probability that a bag is eventually delivered
+// P=? [ F "lost" ]; Probability that a bag is lost 
+// P=? [ delivered U lost ]; Probability that bag is delivered before being lost
+// P=? [ F (s=2 & b=3) ]; Probability that conveyor jams and bag is lost
+// P=? [ F (s=3 & b=2) ]; Probability that both conveyor reaches and bag delivered
+// P=? [ !b=3 U b=2 ]  ; Probability that bag delivered before lost
+
+
